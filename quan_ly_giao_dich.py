@@ -1,4 +1,14 @@
 from datetime import datetime, date
+import random
+
+
+def tao_ma_gd_moi(danh_sach):
+    cac_ma_da_co = {str(gd.get("ma_gd", "")).strip() for gd in danh_sach if gd.get("ma_gd")}
+    while True:
+        ma_moi = str(random.randint(100000, 999999))
+        if ma_moi not in cac_ma_da_co:
+            return ma_moi
+
 
 def nhap_ngay_hop_le():
     ngay_toi_thieu = date(2020, 1, 1)
@@ -48,10 +58,11 @@ def chon_nhom_chi_tieu():
 
 
 def chon_nhom_thu_nhap():
-    nhom_thu_nhap=["Cố định", "Không cố định"]
+    nhom_thu_nhap = ["Cố định", "Không cố định"]
     print("\nChọn nhóm thu nhập:")
     for i, nhom in enumerate(nhom_thu_nhap, 1):
         print(f"{i}.{nhom}")
+
 
 def kiem_tra_tien_hop_le(chuoi_tien):
     if "." not in chuoi_tien and "," not in chuoi_tien:
@@ -85,6 +96,7 @@ def nhap_so_tien_hop_le():
 
 def them_giao_dich(danh_sach):
     print("\n--- NHẬP GIAO DỊCH MỚI ---")
+    ma_gd = tao_ma_gd_moi(danh_sach)
     ngay = nhap_ngay_hop_le()
     loai = nhap_loai_giao_dich()
 
@@ -107,6 +119,7 @@ def them_giao_dich(danh_sach):
         noi_dung = input("Nhập lại nội dung: ").strip()
 
     giao_dich = {
+        "ma_gd": ma_gd,
         "ngay": ngay,
         "loai": loai,
         "nhom": nhom,
@@ -114,7 +127,7 @@ def them_giao_dich(danh_sach):
         "noi_dung": noi_dung,
     }
     danh_sach.append(giao_dich)
-    print(f"Thêm giao dịch thành công! (Số tiền đã lưu: {so_tien:,.0f} VND)")
+    print(f"Thêm giao dịch thành công! (Mã GD: {ma_gd} | Số tiền đã lưu: {so_tien:,.0f} VND)")
 
 
 def hien_thi_danh_sach(danh_sach):
@@ -124,8 +137,9 @@ def hien_thi_danh_sach(danh_sach):
         return
 
     for i, gd in enumerate(danh_sach, 1):
+        ma_gd = gd.get("ma_gd", "N/A")
         thong_tin_nhom = f" | Nhóm: {gd['nhom']}" if gd["loai"] == "Chi" else ""
         print(
-            f"{i}. [{gd['ngay']}] {gd['loai']}{thong_tin_nhom} | "
+            f"{i}. [Mã: {ma_gd}] [{gd['ngay']}] {gd['loai']}{thong_tin_nhom} | "
             f"Số tiền: {gd['so_tien']:,.0f} VND | Nội dung: {gd['noi_dung']}"
         )
