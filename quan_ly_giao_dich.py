@@ -1,6 +1,4 @@
 from datetime import datetime, date
-import random
-
 
 def tao_ma_gd_moi(danh_sach,loai,ngay_str):
     #xác định tiền tố Chi hoặc Thu
@@ -110,7 +108,7 @@ def them_giao_dich(danh_sach):
     print("\n--- NHẬP GIAO DỊCH MỚI ---")
     ngay = nhap_ngay_hop_le()
     loai = nhap_loai_giao_dich()
-    ma_gd = tao_ma_gd_moi(danh_sach,loai,ngay)
+    ma_gd = tao_ma_gd_moi(danh_sach, loai, ngay)
 
     if loai == "Chi":
         nhom = chon_nhom_chi_tieu()

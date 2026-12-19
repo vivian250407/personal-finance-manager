@@ -2,10 +2,6 @@ import os
 import sys
 import subprocess
 import json
-from luu_tru_csv import (
-    luu_danh_sach_csv,
-    doc_danh_sach_csv
-)
 from quan_ly_giao_dich import (
     them_giao_dich,
     hien_thi_danh_sach,
@@ -30,7 +26,9 @@ from tim_kiem_va_sap_xep import (
 def chay_giao_dien_web():
     """Khởi chạy giao diện Streamlit (ui.py)."""
     duong_dan_ui = os.path.join(os.path.dirname(os.path.abspath(__file__)), "ui.py")
-    subprocess.run([sys.executable, "-m", "streamlit", "run", duong_dan_ui])
+    env = os.environ.copy()
+    env["FROM_MAIN"] = "1"
+    subprocess.run([sys.executable, "-m", "streamlit", "run", duong_dan_ui], env=env)
 
 def main():
     ho_ten = input("Nhập họ và tên của bạn: ").strip()
@@ -42,14 +40,6 @@ def main():
         json.dump({"ho_ten": ho_ten, "ngan_sach": ngan_sach_goc}, f, ensure_ascii=False, indent=2)
     danh_sach_giao_dich = []
     print("=== THIẾT LẬP NGÂN SÁCH BAN ĐẦU ===")
-
-    def chay_giao_dien_web():
-        """Khởi chạy giao diện Streamlit (ui.py)."""
-        duong_dan_ui = os.path.join(os.path.dirname(os.path.abspath(__file__)), "ui.py")
-        env = os.environ.copy()
-        env["FROM_MAIN"] = "1"
-        subprocess.run([sys.executable, "-m", "streamlit", "run", duong_dan_ui], env=env)
-
     while True:
         print("\n" + "=" * 40)
         print("CHƯƠNG TRÌNH QUẢN LÝ THU - CHI CÁ NHÂN")

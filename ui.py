@@ -4,30 +4,7 @@ import altair as alt
 import pandas as pd
 import json
 import os
-from luu_tru_csv import (
-    luu_danh_sach_csv,
-    doc_danh_sach_csv
-)
-from quan_ly_giao_dich import kiem_tra_tien_hop_le
-from thong_ke_va_quan_ly_ngan_sach import thong_ke_chi_tieu_theo_nhom
-from tinh_toan_tai_chinh import (
-    tinh_tong_thu,
-    tinh_tong_chi, tinh_so_du,
-)
-from tim_kiem_va_sap_xep import (
-    tim_kiem_giao_dich,
-    sap_xep_giao_dich
-)
-import random
-def tao_ma_giao_dich(danh_sach_gd):
-    # tạo ngẫu nhiêu mã giao dịch gồm 6 chữ số từ 100000-999999 khong trùng
-    # lay ma co ra kiem tra
-    cac_ma_da_co = {gd.get("ma_gd") for gd in danh_sach_gd}
-
-    while True:
-        ma_moi = str(random.randint(100000, 999999))
-        if ma_moi not in cac_ma_da_co:
-            return ma_moi
+from quan_ly_giao_dich import tao_ma_gd_moi
 
 #CẤU HÌNH MÀU SẮC ĐỒNG BỘ CHO BẢNG & BIỂU ĐỒ
 MAU_NHOM = {
@@ -84,7 +61,7 @@ if "da_nhap_thong_tin" not in st.session_state:
             else:
                 st.session_state.da_nhap_thong_tin = False
                 st.session_state.thong_tin_user = {"ho_ten": "", "ngan_sach": 0.0}
-        except Exception:
+        except (OSError, ValueError, KeyError, json.JSONDecodeError):
             st.session_state.da_nhap_thong_tin = False
             st.session_state.thong_tin_user = {"ho_ten": "", "ngan_sach": 0.0}
     else:
@@ -205,7 +182,7 @@ def trang_quan_ly_chinh():
             else:
                 ngay_str = ngay.strftime("%d/%m/%Y") if isinstance(ngay, datetime.date) else str(ngay)
                 st.session_state.ds_giao_dich.append({
-                    "ma_gd": tao_ma_giao_dich(st.session_state.ds_giao_dich),
+                    "ma_gd": tao_ma_gd_moi(st.session_state.ds_giao_dich, loai, ngay_str),
                     "ngay": ngay_str,
                     "loai": loai,
                     "nhom": nhom_luu,
