@@ -252,7 +252,7 @@ def trang_quan_ly_chinh():
             df_gd_show.index.name = "STT"
             st.dataframe(df_gd_show, use_container_width=True)
             #chuyển bảng dữ liệu thành csv có hỗ trợ Tiếng Việt
-            csv_data=df_gd_show(index=False).encode("utf-8-sig")
+            csv_data = df_gd_show.to_csv(index=False).encode("utf-8-sig")
 
             st.download_button(
                 label="Tải bảng thống kê ở đây",
