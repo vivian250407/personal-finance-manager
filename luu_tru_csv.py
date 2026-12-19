@@ -1,6 +1,6 @@
 import csv
 import os
-import random
+from datetime import datetime
 
 FILE_PATH = "danh_sach_giao_dich.csv"
 FIELD_NAMES = ["ma_gd", "ngay", "loai", "nhom", "so_tien", "noi_dung"]
@@ -23,6 +23,7 @@ def luu_danh_sach_csv(danh_sach, file_path=FILE_PATH):
 def doc_danh_sach_csv(file_path=FILE_PATH):
     # Đọc dữ liệu từ tệp CSV và chuyển đổi thành danh sách giao dịch
     danh_sach = []
+    co_cap_nhat=False
     if not os.path.exists(file_path):
         print(f"Tệp '{file_path}' chưa tồn tại. Khởi tạo danh sách rỗng")
         return danh_sach
@@ -30,8 +31,27 @@ def doc_danh_sach_csv(file_path=FILE_PATH):
         with open(file_path, mode="r", encoding="utf-8-sig") as f:
             reader = csv.DictReader(f)
             for row in reader:
+                ma_gd=row.get("ma_gd","").strip()
+                if not ma_gd:
+                    tien_to_loai="CHI" if row.get("loai","").strip()=="Chi" else "THU"
+                    try:
+                        ngay_obj=datetime.strptime(row.get("ngay","").strip(), "%d/%m/%Y")
+                        chuoi_ngay=ngay_obj.strftime("%Y%m%d")
+                    except ValueError:
+                        chuoi_ngay="00000000"
+                    tien_to=f"{tien_to_loai}{chuoi_ngay}"
+                    stt_max=0
+                    for gd in danh_sach:
+                        ma_cu=str(gd.get("ma_gd","")).strip()
+                        if ma_cu.startswith(tien_to):
+                            phan_so=ma_cu[len(tien_to):]
+                            if phan_so.isdigit():
+                                stt_max=max(stt_max, int(phan_so))
+                    ma_gd=f"{tien_to}{stt_max+1:03d}"
+                    co_cap_nhat=True
+
                 giao_dich = {
-                    "ma_gd": row.get("ma_gd", "").strip(),
+                    "ma_gd": ma_gd,
                     "ngay": row.get("ngay", "").strip(),
                     "loai": row.get("loai", "").strip(),
                     "nhom": row.get("nhom", "").strip(),
@@ -39,19 +59,6 @@ def doc_danh_sach_csv(file_path=FILE_PATH):
                     "noi_dung": row.get("noi_dung", "").strip(),
                 }
                 danh_sach.append(giao_dich)
-
-        # Tự động tạo ma_gd 6 chữ số nếu dòng cũ bị thiếu, sau đó lưu lại vào file CSV
-        co_cap_nhat = False
-        cac_ma_da_co = {gd["ma_gd"] for gd in danh_sach if gd["ma_gd"]}
-        for gd in danh_sach:
-            if not gd["ma_gd"]:
-                while True:
-                    ma_moi = str(random.randint(100000, 999999))
-                    if ma_moi not in cac_ma_da_co:
-                        gd["ma_gd"] = ma_moi
-                        cac_ma_da_co.add(ma_moi)
-                        co_cap_nhat = True
-                        break
 
         if co_cap_nhat:
             luu_danh_sach_csv(danh_sach, file_path)
@@ -65,8 +72,8 @@ def doc_danh_sach_csv(file_path=FILE_PATH):
 if __name__ == "__main__":
     # Dữ liệu mẫu để chạy thử
     ds_mau = [
-        {"ma_gd": "123421", "ngay": "15/03/2026", "loai": "Thu", "nhom": "Lương", "so_tien": 15000000, "noi_dung": "Lương tháng 3"},
-        {"ma_gd": "789654", "ngay": "16/03/2026", "loai": "Chi", "nhom": "Ăn uống", "so_tien": 50000, "noi_dung": "Ăn trưa"},
+        {"ma_gd": "THU2026031501", "ngay": "15/03/2026", "loai": "Thu", "nhom": "Lương", "so_tien": 15000000, "noi_dung": "Lương tháng 3"},
+        {"ma_gd": "CHI2026031602", "ngay": "16/03/2026", "loai": "Chi", "nhom": "Ăn uống", "so_tien": 50000, "noi_dung": "Ăn trưa"},
     ]
 
     # 1. Chạy thử hàm ghi file

@@ -1,6 +1,5 @@
 from datetime import datetime
 
-
 def chuan_hoa_tu_khoa_ngay(tu_khoa):
     """Nếu từ khóa là ngày dạng d/m/yyyy (vd: 1/1/2026), chuẩn hóa thành dd/mm/yyyy (01/01/2026)."""
     try:
@@ -21,13 +20,15 @@ def tim_kiem_giao_dich(danh_sach, tu_khoa):
 
     ket_qua = []
     for gd in danh_sach:
+        ma_gd=str(gd.get("ma_gd","")).lower()
         ngay = str(gd.get("ngay", "")).lower()
         loai = str(gd.get("loai", "")).lower()
         nhom = str(gd.get("nhom", "")).lower()
         noi_dung = str(gd.get("noi_dung", "")).lower()
 
         if (
-            tu_khoa_chuan in ngay
+            tu_khoa_chuan in ma_gd
+            or tu_khoa_chuan in ngay
             or tu_khoa_ngay in ngay
             or tu_khoa_chuan in loai
             or tu_khoa_chuan in nhom

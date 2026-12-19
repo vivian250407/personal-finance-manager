@@ -2,13 +2,25 @@ from datetime import datetime, date
 import random
 
 
-def tao_ma_gd_moi(danh_sach):
-    cac_ma_da_co = {str(gd.get("ma_gd", "")).strip() for gd in danh_sach if gd.get("ma_gd")}
-    while True:
-        ma_moi = str(random.randint(100000, 999999))
-        if ma_moi not in cac_ma_da_co:
-            return ma_moi
+def tao_ma_gd_moi(danh_sach,loai,ngay_str):
+    #xác định tiền tố Chi hoặc Thu
+    tien_to_loai="CHI" if loai=="chi" else "THU"
 
+    #đổi ngày dd/mm/yy =>yymmdd
+    ngay_obj=datetime.strptime(ngay_str,"%d/%m/%Y")
+    chuoi_ngay=ngay_obj.strftime("%Y%m%d")
+
+    tien_to=f"{tien_to_loai}{chuoi_ngay}"
+
+    #tìm số thứ tự lớn nhất có cùng tiền tố (cùng loại + cùng ngày)
+    stt_max=0
+    for gd in danh_sach:
+        ma_cu=str(gd.get("ma_gd","")).strip()
+        if ma_cu.startswith(tien_to):
+            phan_so=ma_cu[len(tien_to):]
+            if phan_so.isdigit():
+                stt_max=max(stt_max,int(phan_so))
+    return f"{tien_to}{stt_max+1:03d}"
 
 def nhap_ngay_hop_le():
     ngay_toi_thieu = date(2020, 1, 1)
@@ -96,9 +108,9 @@ def nhap_so_tien_hop_le():
 
 def them_giao_dich(danh_sach):
     print("\n--- NHẬP GIAO DỊCH MỚI ---")
-    ma_gd = tao_ma_gd_moi(danh_sach)
     ngay = nhap_ngay_hop_le()
     loai = nhap_loai_giao_dich()
+    ma_gd = tao_ma_gd_moi(danh_sach,loai,ngay)
 
     if loai == "Chi":
         nhom = chon_nhom_chi_tieu()
