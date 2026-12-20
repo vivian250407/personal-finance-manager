@@ -5,6 +5,7 @@ import pandas as pd
 import json
 import os
 from quan_ly_giao_dich import tao_ma_gd_moi
+from thong_ke_va_quan_ly_ngan_sach import lay_danh_sach_thang_nam, tong_ket_va_danh_gia_thang
 
 #CẤU HÌNH MÀU SẮC ĐỒNG BỘ CHO BẢNG & BIỂU ĐỒ
 MAU_NHOM = {
@@ -121,7 +122,7 @@ def trang_quan_ly_chinh():
 
         st.markdown("---")
         st.metric("Ngân Sách Tối Đa", f"{ngan_sach:,.0f} VND")
-        st.metric("Tổng Thu (Nạp thêm)", f"+{tong_thu:,.0f} VND")
+        st.metric("Tổng Thu", f"+{tong_thu:,.0f} VND")
         st.metric("Tổng Chi", f"-{tong_chi:,.0f} VND")
         #CẢNH BÁO NGÂN SÁCH
         # --- CẢNH BÁO NGÂN SÁCH (100% PYTHON THUẦN) ---
@@ -379,10 +380,43 @@ def trang_quan_ly_chinh():
                 )
                 st.altair_chart(bieu_do_thu, use_container_width=True)
         else:
-            st.info("Chưa có khoản thu nhập nào để thống kê theo nhóm.")
+                st.info("Chưa có khoản thu nhập nào để thống kê theo nhóm.")
 
+        st.divider()
+        st.subheader("Tổng kết & Đánh giá theo tháng")
+        ds_thang = lay_danh_sach_thang_nam(st.session_state.ds_giao_dich)
+        if not ds_thang:
+            st.info("Chưa có dữ liệu giao dịch để tổng kết theo tháng.")
+        else:
+            thang_chon = st.selectbox("Chọn tháng cần tổng kết (MM/YYYY):", ds_thang)
+            ngan_sach = float(st.session_state.thong_tin_user.get("ngan_sach", 0.0))
+            kq = tong_ket_va_danh_gia_thang(st.session_state.ds_giao_dich, thang_chon, ngan_sach)
 
-# --- ĐIỀU HƯỚNG TRANG ---
+            c1, c2 = st.columns(2)
+            c1.metric("Tổng thu", f"{kq['tong_thu']:,.0f} VND")
+            c2.metric("Tổng chi", f"{kq['tong_chi']:,.0f} VND")
+
+            c3, c4 = st.columns(2)
+            c3.metric("Chênh lệch (Thu - Chi)", f"{kq['chenh_lech']:,.0f} VND")
+            c4.metric("% Ngân sách đã dùng", f"{kq['phan_tram_ns']:.1f}%")
+
+            st.caption(
+                f"Chi tiết thu nhập — Cố định: {kq['thu_co_dinh']:,.0f} VND | "
+                f"Không cố định: {kq['thu_khong_co_dinh']:,.0f} VND | "
+                f"Số giao dịch: {kq['so_giao_dich']}"
+            )
+
+            noi_dung_danh_gia = "\n".join(f"- {dong}" for dong in kq["nhan_xet"])
+            if kq["muc_do"] == "error":
+                st.error(noi_dung_danh_gia)
+            elif kq["muc_do"] == "warning":
+                st.warning(noi_dung_danh_gia)
+            elif kq["muc_do"] == "success":
+                st.success(noi_dung_danh_gia)
+            else:
+                st.info(noi_dung_danh_gia)
+
+#ĐIỀU HƯỚNG TRANG
 if not st.session_state.da_nhap_thong_tin:
     trang_nhap_thong_tin()
 else:
