@@ -199,7 +199,7 @@ def trang_nhap_thong_tin(chinh_sua=False):
             ngan_sach_str = st.text_input(
                 "Ngân sách tối đa (VND):" if chinh_sua else "Ngân sách tối đa ban đầu (VND):",
                 value=(
-                    f"{st.session_state.thong_tin_user.get('ngan_sach', 0):,.0f}"
+                    f"{float(st.session_state.thong_tin_user.get('ngan_sach', 0)):.0f}"
                     if chinh_sua else ""
                 ),
                 placeholder="Ví dụ: 5.000.000 hoặc 5000000",
@@ -579,8 +579,10 @@ def trang_quan_ly_chinh():
                             st.error("Số tiền phải là số dương hợp lệ.")
                         else:
                             giao_dich_cap_nhat = st.session_state.ds_giao_dich[vi_tri_dang_sua]
+                            if isinstance(ngay_moi, tuple):
+                                ngay_moi = ngay_moi[0] if ngay_moi else None
                             giao_dich_cap_nhat.update({
-                                "ngay": ngay_moi.strftime("%d/%m/%Y"),
+                                "ngay": ngay_moi.strftime("%d/%m/%Y") if ngay_moi else "",
                                 "loai": loai_moi,
                                 "nhom": nhom_moi,
                                 "so_tien": float(tien_sach_moi),
@@ -588,7 +590,7 @@ def trang_quan_ly_chinh():
                             truong_noi_dung = (
                                 "ghi_chu" if "ghi_chu" in giao_dich_cap_nhat else "noi_dung"
                             )
-                            giao_dich_cap_nhat[truong_noi_dung] = (noi_dung_moi or "").strip()
+                            giao_dich_cap_nhat.update({truong_noi_dung: (noi_dung_moi or "").strip()})
                             st.session_state.giao_dich_dang_sua = None
                             st.session_state.chi_tiet_giao_dich = vi_tri_dang_sua
                             st.session_state.thong_bao_sua_giao_dich = (
