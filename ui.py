@@ -6,6 +6,7 @@ import json
 import os
 from quan_ly_giao_dich import tao_ma_gd_moi
 from thong_ke_va_quan_ly_ngan_sach import lay_danh_sach_thang_nam, tong_ket_va_danh_gia_thang
+from tim_kiem_va_sap_xep import sap_xep_giao_dich
 
 #CẤU HÌNH MÀU SẮC ĐỒNG BỘ CHO BẢNG & BIỂU ĐỒ
 MAU_NHOM = {
@@ -45,6 +46,109 @@ def to_mau_dong_theo_nhom(row, ten_cot_nhom):
 #CẤU HÌNH TRANG
 st.set_page_config(page_title="Quản Lý Thu Chi Cá Nhân", layout="wide")
 
+st.markdown(
+    """
+    <style>
+    [data-testid="stAppViewContainer"] {
+        background:
+            radial-gradient(circle at 5% 0%, rgba(20, 184, 166, 0.08), transparent 25%),
+            #f5f8fc;
+    }
+
+    [data-testid="stHeader"] {
+        background: rgba(245, 248, 252, 0.85);
+    }
+
+    .main .block-container {
+        max-width: 1440px;
+        padding-top: 2rem;
+        padding-bottom: 3rem;
+    }
+
+    [data-testid="stSidebar"] {
+        background: linear-gradient(180deg, #eef8f7 0%, #f7fafc 100%);
+        border-right: 1px solid #e1ecec;
+    }
+
+    h1, h2, h3 {
+        color: #173b4f;
+        letter-spacing: -0.02em;
+    }
+
+    [data-testid="stMetric"] {
+        padding: 1rem 1.1rem;
+        border: 1px solid #e3ecef;
+        border-radius: 16px;
+        background: rgba(255, 255, 255, 0.92);
+        box-shadow: 0 5px 18px rgba(20, 57, 75, 0.05);
+        transition: transform 160ms ease, box-shadow 160ms ease;
+    }
+
+    [data-testid="stMetric"]:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 9px 22px rgba(20, 57, 75, 0.09);
+    }
+
+    .stButton > button,
+    [data-testid="stFormSubmitButton"] button {
+        min-height: 2.7rem;
+        border-radius: 11px;
+        font-weight: 600;
+        transition: transform 150ms ease, box-shadow 150ms ease, border-color 150ms ease;
+    }
+
+    .stButton > button:hover,
+    [data-testid="stFormSubmitButton"] button:hover {
+        transform: translateY(-2px);
+        border-color: #5daea7;
+        box-shadow: 0 6px 16px rgba(15, 118, 110, 0.14);
+    }
+
+    .stButton > button:active,
+    [data-testid="stFormSubmitButton"] button:active {
+        transform: translateY(0) scale(0.98);
+    }
+
+    .stButton > button[kind="primary"],
+    [data-testid="stFormSubmitButton"] button[kind="primary"] {
+        border-color: transparent;
+        background: linear-gradient(110deg, #0f766e, #14968b);
+        color: #ffffff;
+    }
+
+    [data-testid="stTabs"] button {
+        border-radius: 10px 10px 0 0;
+        font-weight: 600;
+        transition: color 150ms ease, background-color 150ms ease;
+    }
+
+    [data-testid="stTextInput"] input,
+    [data-testid="stTextArea"] textarea,
+    [data-testid="stDateInput"] input {
+        border-radius: 10px;
+    }
+
+    [data-testid="stDataFrame"] {
+        overflow: hidden;
+        border: 1px solid #e3ecef;
+        border-radius: 13px;
+    }
+
+    [data-testid="stAlert"] {
+        border-radius: 12px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after {
+            animation-duration: 0.01ms !important;
+            transition-duration: 0.01ms !important;
+        }
+    }
+    </style>
+    """,
+    unsafe_allow_html=True,
+)
+
 #KHỞI TẠO SESSION STATE
 # --- KHỞI TẠO SESSION STATE ---
 if "da_nhap_thong_tin" not in st.session_state:
@@ -72,20 +176,38 @@ if "da_nhap_thong_tin" not in st.session_state:
         st.session_state.ds_giao_dich = []
 
 #TRANG 1: NHẬP THÔNG TIN NGƯỜI DÙNG & NGÂN SÁCH BAN ĐẦU
-def trang_nhap_thong_tin():
-    st.title("HỆ THỐNG QUẢN LÝ THU - CHI CÁ NHÂN")
+def trang_nhap_thong_tin(chinh_sua=False):
+    if chinh_sua:
+        st.title("👤 CẬP NHẬT HỒ SƠ CÁ NHÂN")
+        st.info("Bạn đang chỉnh sửa thông tin hồ sơ hiện tại. Các giao dịch sẽ được giữ nguyên.")
+    else:
+        st.title("💼 HỆ THỐNG QUẢN LÝ THU - CHI CÁ NHÂN")
     st.markdown("---")
 
     col1, col2, col3 = st.columns([1, 2, 1])
     with col2:
-        st.subheader("Chào mừng! Vui lòng thiết lập hồ sơ cá nhân")
+        if chinh_sua:
+            st.subheader("✏️ Thay đổi thông tin / ngân sách")
+        else:
+            st.subheader("👋 Chào mừng! Vui lòng thiết lập hồ sơ cá nhân")
         with st.form("form_thong_tin_user"):
-            ho_ten = st.text_input("Họ và tên của bạn:", placeholder="Ví dụ: Nguyễn Văn A")
+            ho_ten = st.text_input(
+                "Họ và tên của bạn:",
+                value=st.session_state.thong_tin_user.get("ho_ten", "") if chinh_sua else "",
+                placeholder="Ví dụ: Nguyễn Văn A",
+            )
             ngan_sach_str = st.text_input(
-                "Ngân sách tối đa ban đầu (VND):",
+                "Ngân sách tối đa (VND):" if chinh_sua else "Ngân sách tối đa ban đầu (VND):",
+                value=(
+                    f"{st.session_state.thong_tin_user.get('ngan_sach', 0):,.0f}"
+                    if chinh_sua else ""
+                ),
                 placeholder="Ví dụ: 5.000.000 hoặc 5000000",
             )
-            submit = st.form_submit_button("Bắt đầu sử dụng", use_container_width=True)
+            submit = st.form_submit_button(
+                "💾 Lưu thay đổi" if chinh_sua else "🚀 Bắt đầu sử dụng",
+                use_container_width=True,
+            )
 
             if submit:
                 ten_sach = (ho_ten or "").strip()
@@ -100,7 +222,12 @@ def trang_nhap_thong_tin():
                         "ngan_sach": float(ns_sach),
                     }
                     st.session_state.da_nhap_thong_tin = True
+                    st.session_state.dang_chinh_sua = False
                     st.rerun()
+
+        if chinh_sua and st.button("↩️ Hủy, quay lại", use_container_width=True):
+            st.session_state.dang_chinh_sua = False
+            st.rerun()
 
 
 #TRANG 2: QUẢN LÝ CHÍNH
@@ -115,15 +242,15 @@ def trang_quan_ly_chinh():
 
     #SIDEBAR
     with st.sidebar:
-        st.subheader(f"Xin chào, {user.get('ho_ten', '')}")
-        if st.button("Đổi thông tin / Ngân sách", use_container_width=True):
-            st.session_state.da_nhap_thong_tin = False
+        st.subheader(f"👋 Xin chào, {user.get('ho_ten', '')}")
+        if st.button("⚙️ Đổi thông tin / Ngân sách", use_container_width=True):
+            st.session_state.dang_chinh_sua = True
             st.rerun()
 
         st.markdown("---")
-        st.metric("Ngân Sách Tối Đa", f"{ngan_sach:,.0f} VND")
-        st.metric("Tổng Thu", f"+{tong_thu:,.0f} VND")
-        st.metric("Tổng Chi", f"-{tong_chi:,.0f} VND")
+        st.metric("💰 Ngân Sách Tối Đa", f"{ngan_sach:,.0f} VND")
+        st.metric("📥 Tổng Thu", f"+{tong_thu:,.0f} VND")
+        st.metric("📤 Tổng Chi", f"-{tong_chi:,.0f} VND")
         #CẢNH BÁO NGÂN SÁCH
         # --- CẢNH BÁO NGÂN SÁCH (100% PYTHON THUẦN) ---
         st.divider()
@@ -146,39 +273,77 @@ def trang_quan_ly_chinh():
                 st.progress(min(ty_le_chi, 1.0))
                 st.success(f"An toàn: Còn lại **{con_lai:,.0f} VND** để chi tiêu.")
 
-    st.title("HỆ THỐNG QUẢN LÝ THU - CHI CÁ NHÂN")
+    st.markdown(
+        '<div style="color:#0f766e;font-size:0.78rem;font-weight:700;'
+        'letter-spacing:0.12em;margin-bottom:0.25rem;">PERSONAL FINANCE</div>',
+        unsafe_allow_html=True,
+    )
+    st.title("💸 QUẢN LÝ THU - CHI CÁ NHÂN")
 
-    tab1, tab2 = st.tabs(["Thêm giao dịch", "Danh sách & Thống kê"])
+    tab1, tab2 = st.tabs(["➕ Thêm giao dịch", "📊 Danh sách & Thống kê"])
 
     # TAB 1: THÊM GIAO DỊCH
     with tab1:
-        st.subheader("Nhập giao dịch mới")
+        st.subheader("🧾 Nhập giao dịch mới")
+        thong_bao = st.session_state.pop("thong_bao_giao_dich", None)
+        if thong_bao:
+            st.success(thong_bao)
+
+        phien_ban_form = st.session_state.get("phien_ban_form_giao_dich", 0)
         col_a, col_b = st.columns(2)
 
         with col_a:
-            loai = st.selectbox("Loại giao dịch:", ["Chi", "Thu"])
-            ngay = st.date_input("Ngày giao dịch:", value=datetime.date.today())
-            so_tien_str = st.text_input("Số tiền (VND):", placeholder="Ví dụ: 150000")
+            loai = st.selectbox(
+                "Loại giao dịch:",
+                ["Chi", "Thu"],
+                key=f"loai_giao_dich_{phien_ban_form}",
+            )
+            ngay = st.date_input(
+                "Ngày giao dịch:",
+                value=datetime.date.today(),
+                max_value=datetime.date.today(),
+                key=f"ngay_giao_dich_{phien_ban_form}",
+            )
+            so_tien_str = st.text_input(
+                "Số tiền (VND):",
+                placeholder="Ví dụ: 150000",
+                key=f"so_tien_giao_dich_{phien_ban_form}",
+            )
 
         with col_b:
             if loai == "Chi":
-                nhom_chon = st.selectbox("Nhóm chi tiêu:", NHOM_CHI_HOP_LE)
+                nhom_chon = st.selectbox(
+                    "Nhóm chi tiêu:",
+                    NHOM_CHI_HOP_LE,
+                    key=f"nhom_chi_giao_dich_{phien_ban_form}",
+                )
                 if nhom_chon == "Khác":
                     ten_nhom_moi = st.text_input(
                         "Tên nhóm mới (Tùy chọn nếu chọn 'Khác'):",
                         placeholder="Ví dụ: Quà tặng, Từ thiện...",
+                        key=f"nhom_moi_giao_dich_{phien_ban_form}",
                     )
                     nhom_luu = (ten_nhom_moi or "").strip() or "Khác"
                 else:
                     nhom_luu = nhom_chon
             else:
-                nhom_luu = st.selectbox("Nhóm thu nhập:", NHOM_THU_HOP_LE)
+                nhom_luu = st.selectbox(
+                    "Nhóm thu nhập:",
+                    NHOM_THU_HOP_LE,
+                    key=f"nhom_thu_giao_dich_{phien_ban_form}",
+                )
 
-            ghi_chu = st.text_area("Ghi chú:", placeholder="Ví dụ: Ăn trưa, lương partime...")
+            ghi_chu = st.text_area(
+                "Ghi chú:",
+                placeholder="Ví dụ: Ăn trưa, lương partime...",
+                key=f"ghi_chu_giao_dich_{phien_ban_form}",
+            )
 
-        if st.button("Lưu giao dịch", type="primary", use_container_width=True):
+        if st.button("💾 Lưu giao dịch", type="primary", use_container_width=True):
             tien_sach = (so_tien_str or "").replace(".", "").replace(",", "").strip()
-            if not tien_sach.isdigit() or float(tien_sach) <= 0:
+            if ngay > datetime.date.today():
+                st.error("Ngày giao dịch không được lớn hơn hôm nay.")
+            elif not tien_sach.isdigit() or float(tien_sach) <= 0:
                 st.error("Số tiền phải là số dương hợp lệ.")
             else:
                 ngay_str = ngay.strftime("%d/%m/%Y") if isinstance(ngay, datetime.date) else str(ngay)
@@ -190,12 +355,16 @@ def trang_quan_ly_chinh():
                     "so_tien": float(tien_sach),
                     "ghi_chu": (ghi_chu or "").strip(),
                 })
-                st.success("Đã lưu giao dịch thành công!")
+                st.session_state.thong_bao_giao_dich = "Đã lưu giao dịch thành công!"
+                st.session_state.phien_ban_form_giao_dich = phien_ban_form + 1
                 st.rerun()
 
     #TAB 2: DANH SÁCH & THỐNG KÊ
     with tab2:
-        st.subheader("Danh sách giao dịch")
+        st.subheader("📋 Danh sách giao dịch")
+        thong_bao_sua = st.session_state.pop("thong_bao_sua_giao_dich", None)
+        if thong_bao_sua:
+            st.success(thong_bao_sua)
 
         if ds_gd:
             # Tìm kiếm & Sắp xếp
@@ -204,8 +373,14 @@ def trang_quan_ly_chinh():
                 tu_khoa = (st.text_input("Tìm kiếm theo mã giao dịch, nhóm hoặc ghi chú:", "") or "").strip().lower()
             with col_sx:
                 sap_xep = st.selectbox(
-                    "Sắp xếp theo số tiền:",
-                    ["Mặc định", "Tăng dần", "Giảm dần"],
+                    "Sắp xếp theo:",
+                    [
+                        "Mặc định",
+                        "Ngày cũ đến mới",
+                        "Ngày mới đến cũ",
+                        "Số tiền thấp đến cao",
+                        "Số tiền cao đến thấp",
+                    ],
                 )
             tu_khoa_lower = tu_khoa.strip().lower()
             ds_hien_thi = [
@@ -215,30 +390,211 @@ def trang_quan_ly_chinh():
                    or tu_khoa_lower in str(gd.get("ghi_chu", gd.get("noi_dung", ""))).lower()
             ]
 
-            if sap_xep == "Tăng dần":
-                ds_hien_thi = sorted(ds_hien_thi, key=lambda x: float(x.get("so_tien", 0.0)))
-            elif sap_xep == "Giảm dần":
-                ds_hien_thi = sorted(ds_hien_thi, key=lambda x: float(x.get("so_tien", 0.0)), reverse=True)
+            cach_sap_xep = {
+                "Ngày cũ đến mới": ("ngay", False),
+                "Ngày mới đến cũ": ("ngay", True),
+                "Số tiền thấp đến cao": ("so_tien", False),
+                "Số tiền cao đến thấp": ("so_tien", True),
+            }
+            if sap_xep in cach_sap_xep:
+                tieu_chi, giam_dan = cach_sap_xep[sap_xep]
+                ds_hien_thi = sap_xep_giao_dich(ds_hien_thi, tieu_chi, giam_dan)
 
-            df_gd = pd.DataFrame(ds_hien_thi)
-            if "ma_gd" not in df_gd.columns:
-                df_gd["ma_gd"] = "—"
-            df_gd_show = df_gd[["ma_gd", "ngay", "loai", "nhom", "so_tien", "ghi_chu"]].copy()
-            df_gd_show.columns = ["Mã GD", "Ngày", "Loại", "Nhóm", "Số tiền", "Ghi chú"]
-            df_gd_show["Số tiền"] = df_gd_show["Số tiền"].apply(lambda x: f"{float(x):,.0f} VND")
-            df_gd_show.index = df_gd_show.index + 1
-            df_gd_show.index.name = "STT"
-            st.dataframe(df_gd_show, use_container_width=True)
-            #chuyển bảng dữ liệu thành csv có hỗ trợ Tiếng Việt
-            csv_data = df_gd_show.to_csv(index=False).encode("utf-8-sig")
+            if not ds_hien_thi:
+                st.info(f"Không tìm thấy giao dịch phù hợp với từ khóa: {tu_khoa}")
+            else:
+                df_gd = pd.DataFrame(ds_hien_thi)
+                if "ma_gd" not in df_gd.columns:
+                    df_gd["ma_gd"] = "—"
+                if "ghi_chu" not in df_gd.columns:
+                    df_gd["ghi_chu"] = df_gd.get("noi_dung", "")
+                df_gd = df_gd.reindex(
+                    columns=["ma_gd", "ngay", "loai", "nhom", "so_tien", "ghi_chu"]
+                )
+                df_gd_show = df_gd.copy()
+                df_gd_show.columns = ["Mã GD", "Ngày", "Loại", "Nhóm", "Số tiền", "Ghi chú"]
+                df_gd_show["Số tiền"] = df_gd_show["Số tiền"].apply(lambda x: f"{float(x):,.0f} VND")
+                df_gd_show.index = df_gd_show.index + 1
+                df_gd_show.index.name = "STT"
+                st.dataframe(df_gd_show, use_container_width=True)
+                #chuyển bảng dữ liệu thành csv có hỗ trợ Tiếng Việt
+                csv_data = df_gd_show.to_csv(index=False).encode("utf-8-sig")
 
-            st.download_button(
-                label="Tải bảng thống kê ở đây",
-                data=csv_data,
-                file_name="thong_ke_giao_dich.csv",
-                mime="text/csv",
+                st.download_button(
+                    label="⬇️ Tải bảng thống kê",
+                    data=csv_data,
+                    file_name="thong_ke_giao_dich.csv",
+                    mime="text/csv",
+                )
+
+            st.markdown("### Xem chi tiết / Chỉnh sửa giao dịch")
+            lua_chon_giao_dich = st.selectbox(
+                "Chọn giao dịch:",
+                options=range(len(ds_gd)),
+                format_func=lambda idx: (
+                    f"{ds_gd[idx].get('ma_gd', 'Không có mã')} | "
+                    f"{ds_gd[idx].get('ngay', '')} | "
+                    f"{ds_gd[idx].get('loai', '')} | "
+                    f"{float(ds_gd[idx].get('so_tien', 0)):,.0f} VND"
+                ),
+                key="giao_dich_chon_chi_tiet",
             )
+            col_xem, col_sua = st.columns(2)
+            with col_xem:
+                if st.button("👁️ Xem chi tiết", use_container_width=True):
+                    st.session_state.chi_tiet_giao_dich = lua_chon_giao_dich
+                    st.session_state.giao_dich_dang_sua = None
+                    st.rerun()
+            with col_sua:
+                if st.button("✏️ Chỉnh sửa giao dịch", use_container_width=True):
+                    st.session_state.giao_dich_dang_sua = lua_chon_giao_dich
+                    st.session_state.chi_tiet_giao_dich = None
+                    st.session_state.phien_ban_sua_giao_dich = (
+                        st.session_state.get("phien_ban_sua_giao_dich", 0) + 1
+                    )
+                    st.rerun()
 
+            vi_tri_chi_tiet = st.session_state.get("chi_tiet_giao_dich")
+            if vi_tri_chi_tiet is not None and 0 <= vi_tri_chi_tiet < len(ds_gd):
+                gd_chi_tiet = ds_gd[vi_tri_chi_tiet]
+                st.markdown("#### Chi tiết giao dịch")
+                col_ct1, col_ct2, col_ct3 = st.columns(3)
+                col_ct1.write(f"**Mã giao dịch:** {gd_chi_tiet.get('ma_gd', 'N/A')}")
+                col_ct2.write(f"**Ngày:** {gd_chi_tiet.get('ngay', '')}")
+                col_ct3.write(f"**Loại:** {gd_chi_tiet.get('loai', '')}")
+                col_ct1.write(f"**Nhóm:** {gd_chi_tiet.get('nhom', '')}")
+                col_ct2.write(f"**Số tiền:** {float(gd_chi_tiet.get('so_tien', 0)):,.0f} VND")
+                col_ct3.write(
+                    f"**Ghi chú:** {gd_chi_tiet.get('ghi_chu', gd_chi_tiet.get('noi_dung', ''))}"
+                )
+
+            vi_tri_dang_sua = st.session_state.get("giao_dich_dang_sua")
+            if vi_tri_dang_sua is not None and 0 <= vi_tri_dang_sua < len(ds_gd):
+                gd_dang_sua = ds_gd[vi_tri_dang_sua]
+                ngay_mac_dinh = None
+                for dinh_dang_ngay in ("%d/%m/%Y", "%Y-%m-%d"):
+                    try:
+                        ngay_mac_dinh = datetime.datetime.strptime(
+                            str(gd_dang_sua.get("ngay", "")), dinh_dang_ngay
+                        ).date()
+                        break
+                    except ValueError:
+                        continue
+
+                if ngay_mac_dinh is None:
+                    st.error("Không thể chỉnh sửa: ngày giao dịch đang không đúng định dạng.")
+                elif ngay_mac_dinh > datetime.date.today():
+                    st.warning(
+                        "Ngày giao dịch hiện tại đang ở tương lai; hãy chọn ngày hiện tại "
+                        "hoặc quá khứ để lưu thay đổi."
+                    )
+                    ngay_mac_dinh = datetime.date.today()
+
+                if ngay_mac_dinh is not None:
+                    st.markdown("#### Chỉnh sửa giao dịch")
+                    phien_ban_sua = st.session_state.get("phien_ban_sua_giao_dich", 0)
+                    loai_cu = gd_dang_sua.get("loai", "Chi")
+                    col_sua1, col_sua2 = st.columns(2)
+                    with col_sua1:
+                        loai_moi = st.selectbox(
+                            "Loại giao dịch:",
+                            ["Chi", "Thu"],
+                            index=0 if loai_cu == "Chi" else 1,
+                            key=f"loai_sua_giao_dich_{phien_ban_sua}",
+                        )
+                        ngay_moi = st.date_input(
+                            "Ngày giao dịch:",
+                            value=ngay_mac_dinh,
+                            max_value=datetime.date.today(),
+                            key=f"ngay_sua_giao_dich_{phien_ban_sua}",
+                        )
+                        so_tien_moi = st.text_input(
+                            "Số tiền (VND):",
+                            value=f"{float(gd_dang_sua.get('so_tien', 0)):,.0f}",
+                            key=f"so_tien_sua_giao_dich_{phien_ban_sua}",
+                        )
+
+                    with col_sua2:
+                        nhom_cu = str(gd_dang_sua.get("nhom", ""))
+                        if loai_moi == "Chi":
+                            nhom_options = list(NHOM_CHI_HOP_LE)
+                            if nhom_cu and nhom_cu not in nhom_options:
+                                nhom_options.insert(0, nhom_cu)
+                            nhom_moi = st.selectbox(
+                                "Nhóm chi tiêu:",
+                                nhom_options,
+                                index=nhom_options.index(nhom_cu)
+                                if nhom_cu in nhom_options else 0,
+                                key=f"nhom_sua_chi_{phien_ban_sua}",
+                            )
+                            if nhom_moi == "Khác":
+                                ten_nhom_moi = st.text_input(
+                                    "Tên nhóm mới:",
+                                    key=f"ten_nhom_sua_{phien_ban_sua}",
+                                )
+                                nhom_moi = (ten_nhom_moi or "").strip() or "Khác"
+                        else:
+                            nhom_options = list(NHOM_THU_HOP_LE)
+                            nhom_moi = st.selectbox(
+                                "Nhóm thu nhập:",
+                                nhom_options,
+                                index=nhom_options.index(nhom_cu)
+                                if nhom_cu in nhom_options else 0,
+                                key=f"nhom_sua_thu_{phien_ban_sua}",
+                            )
+
+                        noi_dung_moi = st.text_area(
+                            "Ghi chú:",
+                            value=str(
+                                gd_dang_sua.get(
+                                    "ghi_chu",
+                                    gd_dang_sua.get("noi_dung", ""),
+                                )
+                            ),
+                            key=f"ghi_chu_sua_giao_dich_{phien_ban_sua}",
+                        )
+
+                    col_luu_sua, col_huy_sua = st.columns(2)
+                    with col_luu_sua:
+                        luu_thay_doi = st.button(
+                            "💾 Lưu thay đổi",
+                            type="primary",
+                            use_container_width=True,
+                        )
+                    with col_huy_sua:
+                        huy_thay_doi = st.button(
+                            "↩️ Hủy chỉnh sửa",
+                            use_container_width=True,
+                        )
+
+                    if huy_thay_doi:
+                        st.session_state.giao_dich_dang_sua = None
+                        st.rerun()
+
+                    if luu_thay_doi:
+                        tien_sach_moi = (so_tien_moi or "").replace(".", "").replace(",", "").strip()
+                        if ngay_moi > datetime.date.today():
+                            st.error("Ngày giao dịch không được lớn hơn hôm nay.")
+                        elif not tien_sach_moi.isdigit() or float(tien_sach_moi) <= 0:
+                            st.error("Số tiền phải là số dương hợp lệ.")
+                        else:
+                            giao_dich_cap_nhat = st.session_state.ds_giao_dich[vi_tri_dang_sua]
+                            giao_dich_cap_nhat.update({
+                                "ngay": ngay_moi.strftime("%d/%m/%Y"),
+                                "loai": loai_moi,
+                                "nhom": nhom_moi,
+                                "so_tien": float(tien_sach_moi),
+                            })
+                            truong_noi_dung = (
+                                "ghi_chu" if "ghi_chu" in giao_dich_cap_nhat else "noi_dung"
+                            )
+                            giao_dich_cap_nhat[truong_noi_dung] = (noi_dung_moi or "").strip()
+                            st.session_state.giao_dich_dang_sua = None
+                            st.session_state.chi_tiet_giao_dich = vi_tri_dang_sua
+                            st.session_state.thong_bao_sua_giao_dich = (
+                                "Cập nhật giao dịch thành công."
+                            )
+                            st.rerun()
 
             #XÓA GIAO DỊCH
             st.markdown("Xóa giao dịch")
@@ -257,8 +613,10 @@ def trang_quan_ly_chinh():
                 )
 
             with col_nut_xoa:
-                if st.button("Xóa giao dịch", use_container_width=True):
+                if st.button("🗑️ Xóa giao dịch", use_container_width=True):
                     st.session_state.ds_giao_dich.pop(vi_tri_xoa)
+                    st.session_state.giao_dich_dang_sua = None
+                    st.session_state.chi_tiet_giao_dich = None
                     st.rerun()
         else:
             st.info("Chưa có giao dịch nào. Hãy thêm giao dịch ở Tab 1.")
@@ -266,7 +624,7 @@ def trang_quan_ly_chinh():
         st.markdown("---")
 
         #1.THỐNG KÊ CHI TIÊU THEO NHÓM (6 NHÓM GỒM CẢ KHÁC)
-        st.subheader("Thống kê chi tiêu theo nhóm")
+        st.subheader("🛍️ Thống kê chi tiêu theo nhóm")
 
         thong_ke_chi = {}
         for gd in ds_gd:
@@ -324,7 +682,7 @@ def trang_quan_ly_chinh():
         st.markdown("---")
 
         #2. THỐNG KÊ THU NHẬP THEO NHÓM (CHỈ 2 NHÓM: CỐ ĐỊNH / KHÔNG CỐ ĐỊNH)
-        st.subheader("Thống kê thu nhập theo nhóm")
+        st.subheader("💵 Thống kê thu nhập theo nhóm")
 
         thong_ke_thu = {
             "Thu nhập cố định": 0.0,
@@ -383,7 +741,7 @@ def trang_quan_ly_chinh():
                 st.info("Chưa có khoản thu nhập nào để thống kê theo nhóm.")
 
         st.divider()
-        st.subheader("Tổng kết & Đánh giá theo tháng")
+        st.subheader("📈 Tổng kết & Đánh giá theo tháng")
         ds_thang = lay_danh_sach_thang_nam(st.session_state.ds_giao_dich)
         if not ds_thang:
             st.info("Chưa có dữ liệu giao dịch để tổng kết theo tháng.")
@@ -417,7 +775,12 @@ def trang_quan_ly_chinh():
                 st.info(noi_dung_danh_gia)
 
 #ĐIỀU HƯỚNG TRANG
+if "dang_chinh_sua" not in st.session_state:
+    st.session_state.dang_chinh_sua = False
+
 if not st.session_state.da_nhap_thong_tin:
     trang_nhap_thong_tin()
+elif st.session_state.dang_chinh_sua:
+    trang_nhap_thong_tin(chinh_sua=True)
 else:
     trang_quan_ly_chinh()
