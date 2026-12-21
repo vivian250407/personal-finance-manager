@@ -591,6 +591,12 @@ def trang_quan_ly_chinh():
                                 "ghi_chu" if "ghi_chu" in giao_dich_cap_nhat else "noi_dung"
                             )
                             giao_dich_cap_nhat.update({truong_noi_dung: (noi_dung_moi or "").strip()})
+
+                            ma_cu = str(giao_dich_cap_nhat.get("ma_gd", ""))
+                            if ma_cu.startswith(("THU", "CHI")):
+                                tien_to_moi = "THU" if loai_moi == "Thu" else "CHI"
+                                giao_dich_cap_nhat.update({"ma_gd": tien_to_moi + ma_cu[3:]})
+
                             st.session_state.giao_dich_dang_sua = None
                             st.session_state.chi_tiet_giao_dich = vi_tri_dang_sua
                             st.session_state.thong_bao_sua_giao_dich = (

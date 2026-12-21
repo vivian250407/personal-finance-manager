@@ -2,7 +2,7 @@ from datetime import datetime, date
 
 def tao_ma_gd_moi(danh_sach,loai,ngay_str):
     #xác định tiền tố Chi hoặc Thu
-    tien_to_loai="CHI" if loai=="chi" else "THU"
+    tien_to_loai = "CHI" if str(loai).strip().lower() == "chi" else "THU"
 
     #đổi ngày dd/mm/yy =>yymmdd
     ngay_obj=datetime.strptime(ngay_str,"%d/%m/%Y")
