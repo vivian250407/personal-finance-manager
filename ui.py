@@ -50,13 +50,12 @@ st.markdown(
     """
     <style>
     [data-testid="stAppViewContainer"] {
-        background:
-            radial-gradient(circle at 5% 0%, rgba(20, 184, 166, 0.08), transparent 25%),
-            #f5f8fc;
+        background-color: var(--background-color);
+        color: var(--text-color);
     }
 
     [data-testid="stHeader"] {
-        background: rgba(245, 248, 252, 0.85);
+        background-color: var(--background-color);
     }
 
     .main .block-container {
@@ -66,27 +65,27 @@ st.markdown(
     }
 
     [data-testid="stSidebar"] {
-        background: linear-gradient(180deg, #eef8f7 0%, #f7fafc 100%);
-        border-right: 1px solid #e1ecec;
+        background-color: var(--secondary-background-color);
+        border-right: 1px solid rgba(128, 128, 128, 0.25);
     }
 
     h1, h2, h3 {
-        color: #173b4f;
+        color: var(--text-color);
         letter-spacing: -0.02em;
     }
 
     [data-testid="stMetric"] {
         padding: 1rem 1.1rem;
-        border: 1px solid #e3ecef;
+        border: 1px solid rgba(128, 128, 128, 0.25);
         border-radius: 16px;
-        background: rgba(255, 255, 255, 0.92);
-        box-shadow: 0 5px 18px rgba(20, 57, 75, 0.05);
+        background-color: var(--secondary-background-color);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
         transition: transform 160ms ease, box-shadow 160ms ease;
     }
 
     [data-testid="stMetric"]:hover {
         transform: translateY(-2px);
-        box-shadow: 0 9px 22px rgba(20, 57, 75, 0.09);
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
     }
 
     .stButton > button,
@@ -100,8 +99,8 @@ st.markdown(
     .stButton > button:hover,
     [data-testid="stFormSubmitButton"] button:hover {
         transform: translateY(-2px);
-        border-color: #5daea7;
-        box-shadow: 0 6px 16px rgba(15, 118, 110, 0.14);
+        border-color: #14b8a6;
+        box-shadow: 0 6px 16px rgba(15, 118, 110, 0.2);
     }
 
     .stButton > button:active,
@@ -130,7 +129,7 @@ st.markdown(
 
     [data-testid="stDataFrame"] {
         overflow: hidden;
-        border: 1px solid #e3ecef;
+        border: 1px solid rgba(128, 128, 128, 0.25);
         border-radius: 13px;
     }
 
